@@ -9,31 +9,45 @@ My checklist for external AWS QuickScans. I use this on every audit so I don't m
 ## What I Check (External Only, Zero Internal Access)
 
 ### 1. Public S3 Buckets
-- [ ] Run ScoutSuite S3 module
+- [ ] `aws s3 ls` — list all buckets
+- [ ] ScoutSuite S3 module
 - [ ] Manual check on bucket policies
 - [ ] Look for exposed configs, backups, logs
 
 ### 2. Security Groups
-- [ ] 0.0.0.0/0 open on 22, 3389, 3306, 5432, 27017
+- [ ] `aws ec2 describe-security-groups` — filter for 0.0.0.0/0
+- [ ] Flag ports 22, 3389, 3306, 5432, 27017 open to the world
 - [ ] Note rule ID & region
 
 ### 3. IAM Root Account
-- [ ] MFA enabled?
+- [ ] `aws iam get-account-authorization-details` — check root MFA
+- [ ] `aws iam list-access-keys --user-name root` — should be none
 - [ ] Any active root access keys? (should be none)
 
 ### 4. CloudTrail
-- [ ] Enabled in all regions?
+- [ ] `aws cloudtrail describe-trails` — is it enabled?
 - [ ] Log file validation on?
+- [ ] Logs going to S3 with encryption?
 
 ### 5. SSL/TLS
-- [ ] SSL Labs grade on all public endpoints
-- [ ] testssl.sh for cipher details
+- [ ] SSL Labs scan on all public endpoints
+- [ ] `testssl.sh --severity HIGH <target>` for cipher details
 - [ ] Flag TLS 1.0/1.1, weak ciphers, expired certs
 
 ---
 
 ## Tools
 ScoutSuite, Prowler, Nuclei, SSL Labs, testssl.sh, AWS CLI
+
+---
+
+## Severity Notes
+| Severity | Example | Fix Timeline |
+|----------|---------|-------------|
+| **Critical** | Public S3 bucket with customer data | Immediate |
+| **High** | Security group open 0.0.0.0/0 on SSH/RDP | 24 hours |
+| **Medium** | TLS 1.1 still enabled | 1 week |
+| **Low** | CloudTrail log validation off | Next sprint |
 
 ---
 
@@ -45,4 +59,4 @@ Last updated: 12 Aug 2026
 ---
 
 **Muhammad Sameer**  
-[LinkedIn](https://www.linkedin.com/in/muhammad-sameer07) | [GitHub](https://github.com/Sameer078-hub
+[LinkedIn](https://www.linkedin.com/in/muhammad-sameer07) | [GitHub](https://github.com/Sameer078-hub)
